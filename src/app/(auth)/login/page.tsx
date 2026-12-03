@@ -3,27 +3,25 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Brand } from "@/components/layout/brand";
-import { LoginForm } from "./login-form";
+import { LoginForm, type DemoAccount } from "./login-form";
 
 export const metadata: Metadata = { title: "Sign in" };
 
-/**
- * Demo quick-fill buttons appear only when DEMO_LOGIN_PASSWORD is configured for this deployment
- * (e.g. during judging). Leave it unset to hide demo credentials entirely.
- */
-function demoAccounts() {
-  const password = process.env.DEMO_LOGIN_PASSWORD;
-  if (!password) return undefined;
+function demoAccounts(): DemoAccount[] {
+  const password = process.env.DEMO_LOGIN_PASSWORD || "12345678";
   return [
-    { label: "Admin", email: "admin@codekaizen.test", password },
-    { label: "Examiner", email: "d.reyes@codekaizen.test", password },
-    { label: "Candidate", email: "lena.fischer@codekaizen.test", password },
+    { group: "Admin", label: "Amara Okafor", badge: "Admin", email: "admin@codekaizen.test", password },
+    { group: "Teachers", label: "Daniel Reyes", badge: "Examiner", email: "d.reyes@codekaizen.test", password },
+    { group: "Teachers", label: "Priya Nair", badge: "Examiner · Empty", email: "p.nair@codekaizen.test", password },
+    { group: "Candidates", label: "Lena Fischer", badge: "Candidate", email: "lena.fischer@codekaizen.test", password },
+    { group: "Candidates", label: "Omar Haddad", badge: "Candidate", email: "omar.haddad@codekaizen.test", password },
+    { group: "Candidates", label: "Sofia Marin", badge: "Candidate", email: "sofia.marin@codekaizen.test", password },
   ];
 }
 
 export default function LoginPage() {
   return (
-    <div className="grid min-h-dvh bg-background lg:grid-cols-[1.08fr_1fr]">
+    <div className="grid min-h-dvh bg-background lg:grid-cols-[1.05fr_1fr]">
       <section className="relative hidden flex-col justify-between overflow-hidden bg-[#141110] p-12 text-[#faf3e4] lg:flex">
         {/* Warm golden-hour terracotta glow accent */}
         <div
@@ -94,8 +92,8 @@ export default function LoginPage() {
         </div>
       </section>
 
-      <main id="main" className="flex items-center justify-center px-5 py-12 sm:px-8">
-        <div className="ckz-reveal panel-card w-full max-w-md shadow-sm sm:p-7">
+      <main id="main" className="flex items-center justify-center px-5 py-10 sm:px-8">
+        <div className="ckz-reveal panel-card w-full max-w-lg shadow-sm sm:p-7">
           <div className="mb-6 flex items-center justify-between lg:hidden">
             <Brand />
             <Link
@@ -107,11 +105,11 @@ export default function LoginPage() {
           </div>
           <span className="saas-badge badge-tomato">Exam Portal Auth</span>
           <h2 className="font-display mt-3 text-3xl font-extrabold uppercase">Sign in</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Use the account issued by your institution.</p>
+          <p className="mt-1 text-sm text-muted-foreground">Use your institutional account or choose a 1-click preset below.</p>
           <Suspense>
             <LoginForm demo={demoAccounts()} />
           </Suspense>
-          <p className="mt-7 border-t pt-4 text-sm text-muted-foreground">
+          <p className="mt-6 border-t pt-4 text-sm text-muted-foreground">
             Checking a result report?{" "}
             <Link href="/verify" className="font-bold text-primary hover:underline">
               Verify a report

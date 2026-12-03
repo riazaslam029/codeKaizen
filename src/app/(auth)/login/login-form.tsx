@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertCircle, ArrowBigUp, Eye, EyeOff, Info, Loader2, ShieldAlert } from "lucide-react";
+import { AlertCircle, ArrowBigUp, ArrowUpRight, Eye, EyeOff, Info, Loader2, ShieldAlert } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent, type KeyboardEvent } from "react";
 import { toast } from "sonner";
@@ -10,6 +10,14 @@ import { Label } from "@/components/ui/label";
 import { RESTRICTED_MESSAGE } from "@/lib/auth/token";
 import { loginSchema } from "@/lib/validations/auth";
 import { cn } from "@/lib/utils";
+
+export type DemoAccount = {
+  group: "Admin" | "Teachers" | "Candidates";
+  label: string;
+  badge: string;
+  email: string;
+  password: string;
+};
 
 type FieldErrors = Partial<Record<"email" | "password", string>>;
 type Notice = { kind: "error" | "restricted" | "info"; text: string };
@@ -25,21 +33,27 @@ function safeNext(next: string | null): string | null {
   return next && next.startsWith("/") && !next.startsWith("//") ? next : null;
 }
 
-export function LoginForm({ demo }: { demo?: { label: string; email: string; password: string }[] }) {
+const GROUP_BADGE: Record<DemoAccount["group"], string> = {
+  Admin: "bg-[#ffd46e] text-[#141110]",
+  Teachers: "bg-[#8fc6e8] text-[#141110]",
+  Candidates: "bg-[#b9c48a] text-[#141110]",
+};
+
+export function LoginForm({ demo }: { demo?: DemoAccount[] }) {
   const router = useRouter();
   const params = useSearchParams();
   const [errors, setErrors] = useState<FieldErrors>({});
   const [notice, setNotice] = useState<Notice | null>(() => REASON_NOTICE[params.get("reason") ?? ""] ?? null);
   const [submitting, setSubmitting] = useState(false);
+  const [activePreset, setActivePreset] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [capsLock, setCapsLock] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  async function onSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
+  async function performLogin(credEmail: string, credPassword: string, presetEmail?: string) {
     setNotice(null);
-    const parsed = loginSchema.safeParse({ email, password });
+    const parsed = loginSchema.safeParse({ email: credEmail, password: credPassword });
     if (!parsed.success) {
       const fe: FieldErrors = {};
       for (const issue of parsed.error.issues) fe[issue.path[0] as keyof FieldErrors] ??= issue.message;
@@ -48,6 +62,7 @@ export function LoginForm({ demo }: { demo?: { label: string; email: string; pas
     }
     setErrors({});
     setSubmitting(true);
+    setActivePreset(presetEmail ?? null);
     try {
       const res = await fetch("/api/auth/login", {
         method: "POST",
@@ -72,14 +87,24 @@ export function LoginForm({ demo }: { demo?: { label: string; email: string; pas
       setNotice({ kind: "error", text: "Network error. Check your connection and try again." });
     } finally {
       setSubmitting(false);
+      setActivePreset(null);
     }
+  }
+
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    await performLogin(email, password);
   }
 
   const onKey = (e: KeyboardEvent<HTMLInputElement>) => setCapsLock(e.getModifierState?.("CapsLock") ?? false);
   const NoticeIcon = notice?.kind === "restricted" ? ShieldAlert : notice?.kind === "info" ? Info : AlertCircle;
 
+  const groups = (["Admin", "Teachers", "Candidates"] as const)
+    .map((g) => ({ name: g, items: (demo ?? []).filter((d) => d.group === g) }))
+    .filter((g) => g.items.length > 0);
+
   return (
-    <form onSubmit={onSubmit} noValidate className="mt-8 space-y-5">
+    <form onSubmit={onSubmit} noValidate className="mt-6 space-y-4">
       {notice && (
         <div
           role="alert"
@@ -92,7 +117,7 @@ export function LoginForm({ demo }: { demo?: { label: string; email: string; pas
           <span>{notice.text}</span>
         </div>
       )}
-      <div className="space-y-2">
+      <div className="space-y-1.5">
         <Label htmlFor="email">Email</Label>
         <Input
           id="email"
@@ -112,7 +137,7 @@ export function LoginForm({ demo }: { demo?: { label: string; email: string; pas
           </p>
         )}
       </div>
-      <div className="space-y-2">
+      <div className="space-y-1.5">
         <Label htmlFor="password">Password</Label>
         <div className="relative">
           <Input
@@ -149,29 +174,60 @@ export function LoginForm({ demo }: { demo?: { label: string; email: string; pas
           </p>
         )}
       </div>
-      <Button type="submit" className="h-10 w-full" disabled={submitting}>
-        {submitting && <Loader2 className="size-4 animate-spin" aria-hidden />}
-        {submitting ? "Signing in…" : "Sign in"}
+      <Button type="submit" className="h-10 w-full font-bold uppercase" disabled={submitting}>
+        {submitting && !activePreset && <Loader2 className="size-4 animate-spin" aria-hidden />}
+        {submitting && !activePreset ? "Signing in…" : "Sign in"}
       </Button>
-      {demo && demo.length > 0 && (
-        <div className="rounded-md border border-dashed p-3">
-          <p className="text-xs font-medium text-muted-foreground">Demo accounts — fill the form:</p>
-          <div className="mt-2 grid grid-cols-3 gap-2">
-            {demo.map((d) => (
-              <Button
-                key={d.label}
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  setEmail(d.email);
-                  setPassword(d.password);
-                  setErrors({});
-                  setNotice(null);
-                }}
-              >
-                {d.label}
-              </Button>
+
+      {groups.length > 0 && (
+        <div className="mt-5 space-y-3 border-t pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs font-bold tracking-wide text-muted-foreground uppercase">1-Click Direct Sign In</p>
+            <span className="font-mono-code rounded bg-muted px-2 py-0.5 text-[11px] text-foreground">
+              Pass: {demo?.[0]?.password}
+            </span>
+          </div>
+
+          <div className="space-y-2.5">
+            {groups.map((group) => (
+              <div key={group.name} className="space-y-1.5">
+                <p className="text-[11px] font-bold tracking-wider text-muted-foreground uppercase">{group.name}</p>
+                <div className="grid gap-1.5 sm:grid-cols-2">
+                  {group.items.map((d) => {
+                    const busy = submitting && activePreset === d.email;
+                    return (
+                      <button
+                        key={d.email}
+                        type="button"
+                        disabled={submitting}
+                        onClick={() => {
+                          setEmail(d.email);
+                          setPassword(d.password);
+                          void performLogin(d.email, d.password, d.email);
+                        }}
+                        className="group flex min-w-0 items-center justify-between gap-2 rounded-lg border bg-background px-3 py-2 text-left transition-colors hover:border-[#ef4a23] hover:bg-muted/60 focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50"
+                      >
+                        <span className="min-w-0 flex-1">
+                          <span className="flex items-center gap-1.5">
+                            <span className="truncate text-xs font-bold text-foreground">{d.label}</span>
+                            <span className={cn("shrink-0 rounded px-1.5 py-0.5 text-[10px] font-bold uppercase", GROUP_BADGE[d.group])}>
+                              {d.badge}
+                            </span>
+                          </span>
+                          <span className="font-mono-code mt-0.5 block truncate text-[11px] text-muted-foreground">
+                            {d.email}
+                          </span>
+                        </span>
+                        {busy ? (
+                          <Loader2 className="size-3.5 shrink-0 animate-spin text-primary" aria-hidden />
+                        ) : (
+                          <ArrowUpRight className="size-3.5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary" aria-hidden />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             ))}
           </div>
         </div>
