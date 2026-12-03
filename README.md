@@ -153,3 +153,5 @@ See [tests/README.md](tests/README.md), [DEMO_SCRIPT.md](DEMO_SCRIPT.md), [REQUI
 
 ## Deployment (Vercel)
 Production needs `DATABASE_URL` (pooled production branch) and a unique `AUTH_SECRET`. `DEMO_LOGIN_PASSWORD` is optional and enables the login quick-fill buttons. Never set `SEED_*` on Vercel.
+
+This project is being developed collaboratively.
