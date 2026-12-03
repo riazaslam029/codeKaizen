@@ -28,16 +28,16 @@ export function AppShell({ role, children }: { role: UserRole; children: ReactNo
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-border/80 bg-background/85 px-4 backdrop-blur-md supports-[backdrop-filter]:bg-background/75 sm:gap-3 sm:px-6">
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b-[1.5px] border-border bg-card/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-card/85 sm:gap-3 sm:px-6">
           <MobileNav groups={nav.groups} sectionLabel={nav.label} />
           <MobileBrand />
           <Suspense fallback={null}>
             <Breadcrumbs role={role} />
           </Suspense>
           <div className="ml-auto flex items-center gap-1 sm:gap-2">
-            <span className="font-mono-code hidden items-center gap-1.5 rounded-full border border-success/25 bg-success/10 px-2.5 py-1 text-[10px] tracking-wider text-success uppercase xl:inline-flex">
-              <span className="size-1.5 animate-pulse rounded-full bg-success" aria-hidden="true" />
-              SYS.OPERATIONAL
+            <span className="hidden items-center gap-1.5 rounded-full bg-[#b9c48a] px-2.5 py-1 text-[11px] font-bold tracking-wide text-[#141110] uppercase xl:inline-flex">
+              <span className="size-2 rounded-full bg-[#065f46]" aria-hidden="true" />
+              Active · 5.3
             </span>
             <CommandPalette role={role} />
             <ThemeToggle />

@@ -88,17 +88,17 @@ function NavList({ groups, onNavigate, pathname, collapsed }: Props & { pathname
                   aria-current={active ? "page" : undefined}
                   aria-label={collapsed ? item.label : undefined}
                   className={cn(
-                    "group relative flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors duration-150",
+                    "group relative flex items-center gap-3 rounded-lg px-3 py-2 text-[13px] font-bold tracking-wide uppercase transition-colors duration-150",
                     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-ring",
                     collapsed && "justify-center px-0",
                     active
-                      ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                      : "text-sidebar-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground",
+                      ? "bg-[#c8320e] text-[#faf3e4]"
+                      : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
                   )}
                 >
                   <span
                     aria-hidden
-                    className={cn("absolute inset-y-1.5 left-0 w-0.5 rounded-full bg-sidebar-primary transition-opacity", active ? "opacity-100" : "opacity-0")}
+                    className={cn("absolute inset-y-1.5 left-0 w-0.5 rounded-full bg-[#ffd46e] transition-opacity", active ? "opacity-100" : "opacity-0")}
                   />
                   <Icon className="size-4 shrink-0" aria-hidden />
                   {!collapsed && item.label}

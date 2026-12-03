@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Brand } from "@/components/layout/brand";
-import { Hero3DCanvas } from "@/components/motion/hero-3d-canvas";
 import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = { title: "Sign in" };
@@ -24,87 +23,97 @@ function demoAccounts() {
 
 export default function LoginPage() {
   return (
-    <div className="grid min-h-dvh lg:grid-cols-[1.1fr_1fr]">
-      <section className="relative hidden flex-col justify-between overflow-hidden border-r border-white/[0.08] bg-[#05070B] p-12 text-slate-200 lg:flex">
-        <Hero3DCanvas variant="panel" className="opacity-80" />
+    <div className="grid min-h-dvh bg-background lg:grid-cols-[1.08fr_1fr]">
+      <section className="relative hidden flex-col justify-between overflow-hidden bg-[#141110] p-12 text-[#faf3e4] lg:flex">
+        {/* Warm golden-hour terracotta glow accent */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-24 -left-24 size-96 rounded-full bg-[#0066FF]/14 blur-[120px]"
+          className="pointer-events-none absolute -top-24 -right-24 size-96 rounded-full bg-[#ef4a23]/20 blur-[110px]"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute right-0 bottom-0 size-80 rounded-full bg-[#7B3FF2]/12 blur-[120px]"
+          className="pointer-events-none absolute -bottom-24 -left-24 size-80 rounded-full bg-[#ffd46e]/12 blur-[110px]"
         />
 
         <div className="relative z-10 flex items-center justify-between">
           <Brand inverted />
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 font-mono-code text-[11px] tracking-wider text-slate-300 uppercase transition-colors hover:border-[#0066FF]/60 hover:text-white"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#faf3e4]/20 bg-[#faf3e4]/10 px-3.5 py-2 text-xs font-bold tracking-wide text-[#faf3e4] uppercase transition-colors hover:bg-[#ffd46e] hover:text-[#141110]"
           >
-            <ArrowLeft className="size-3.5" aria-hidden="true" /> Showcase
+            <ArrowLeft className="size-3.5" aria-hidden="true" /> Home
           </Link>
         </div>
 
         <div className="relative z-10 max-w-lg">
-          <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1 font-mono-code text-[11px] text-emerald-400">
-            <span className="size-1.5 animate-pulse rounded-full bg-emerald-400" aria-hidden="true" />
-            SYS.OPERATIONAL /// TRACK 5.3
-          </span>
-          <h1 className="font-display mt-5 text-5xl leading-[0.95] font-bold tracking-[-0.03em] text-white uppercase">
+          <span className="saas-badge badge-butter">Track 5.3 · Failure-Resilient Platform</span>
+          <h1 className="font-display mt-5 text-5xl leading-[0.9] font-extrabold tracking-tight text-[#faf3e4] uppercase">
             Examinations
-            <span className="text-gradient-veyqora block">you can defend.</span>
+            <span className="font-playfair block font-light tracking-[-0.03em] text-[#ffd46e] lowercase">
+              you can defend.
+            </span>
           </h1>
-          <p className="mt-4 text-base leading-relaxed text-slate-300">
+          <p className="font-playfair mt-4 text-lg leading-relaxed text-[#faf3e4]/80">
             Author, schedule, deliver and grade assessments with role-based access, frozen marking schemes and a full
             incident trail.
           </p>
           <ul className="mt-8 space-y-3 text-sm">
             {[
-              { icon: ShieldCheck, text: "Server-enforced roles for administrators, examiners and candidates" },
-              { icon: LockKeyhole, text: "Answer keys never leave the server during an attempt" },
+              {
+                icon: ShieldCheck,
+                badge: "bg-[#b9c48a] text-[#141110]",
+                text: "Server-enforced roles for administrators, examiners and candidates",
+              },
+              {
+                icon: LockKeyhole,
+                badge: "bg-[#8fc6e8] text-[#141110]",
+                text: "Answer keys never leave the server during an attempt",
+              },
               {
                 icon: Timer,
+                badge: "bg-[#ffd46e] text-[#141110]",
                 text: "Failure-resilient exams: answers survive outages and refreshes, and the server-kept timer never grants extra time",
               },
-            ].map(({ icon: Icon, text }) => (
+            ].map(({ icon: Icon, badge, text }) => (
               <li
                 key={text}
-                className="flex items-start gap-3 rounded-xl border border-white/[0.08] bg-[#0A0E1A]/85 p-3.5 backdrop-blur-sm transition-colors hover:border-[#0066FF]/40"
+                className="flex items-start gap-3 rounded-xl border border-[#faf3e4]/15 bg-[#faf3e4]/[0.06] p-3.5"
               >
-                <Icon className="mt-0.5 size-4 shrink-0 text-[#4D94FF]" aria-hidden="true" />
-                <span className="text-slate-200">{text}</span>
+                <span className={`mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-md ${badge}`}>
+                  <Icon className="size-4" aria-hidden="true" />
+                </span>
+                <span className="text-[#faf3e4]/90">{text}</span>
               </li>
             ))}
           </ul>
         </div>
 
-        <div className="relative z-10 flex items-center justify-between border-t border-white/[0.08] pt-5 font-mono-code text-[11px] text-slate-400">
-          <span>TECHNOVERSE 5.0 · WEB-E-THON</span>
-          <span>HS256 // SESSION_VERSION</span>
+        <div className="relative z-10 flex items-center justify-between border-t border-[#faf3e4]/12 pt-5 text-xs text-[#faf3e4]/75">
+          <span className="font-mono-code">TechnoVerse 5.0 · Web-e-Thon</span>
+          <span className="saas-badge badge-sage">All Systems Operational</span>
         </div>
       </section>
 
-      <main id="main" className="flex items-center justify-center bg-background px-5 py-12 sm:px-8">
-        <div className="ckz-reveal w-full max-w-sm">
-          <div className="mb-8 flex items-center justify-between lg:hidden">
+      <main id="main" className="flex items-center justify-center px-5 py-12 sm:px-8">
+        <div className="ckz-reveal panel-card w-full max-w-md shadow-sm sm:p-7">
+          <div className="mb-6 flex items-center justify-between lg:hidden">
             <Brand />
             <Link
               href="/"
-              className="inline-flex items-center gap-1 font-mono-code text-[11px] text-muted-foreground uppercase hover:text-foreground"
+              className="inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-bold uppercase hover:bg-[#ffd46e] hover:text-[#141110]"
             >
-              <ArrowLeft className="size-3" aria-hidden="true" /> Showcase
+              <ArrowLeft className="size-3" aria-hidden="true" /> Home
             </Link>
           </div>
-          <span className="font-mono-code text-[11px] tracking-[0.18em] text-primary uppercase">ACCESS PORTAL</span>
-          <h2 className="font-display mt-1.5 text-3xl font-bold tracking-tight">Sign in</h2>
-          <p className="mt-1.5 text-sm text-muted-foreground">Use the account issued by your institution.</p>
+          <span className="saas-badge badge-tomato">Exam Portal Auth</span>
+          <h2 className="font-display mt-3 text-3xl font-extrabold uppercase">Sign in</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Use the account issued by your institution.</p>
           <Suspense>
             <LoginForm demo={demoAccounts()} />
           </Suspense>
-          <p className="mt-8 border-t pt-5 text-sm text-muted-foreground">
+          <p className="mt-7 border-t pt-4 text-sm text-muted-foreground">
             Checking a result report?{" "}
-            <Link href="/verify" className="font-medium text-primary hover:underline">
+            <Link href="/verify" className="font-bold text-primary hover:underline">
               Verify a report
             </Link>
           </p>
